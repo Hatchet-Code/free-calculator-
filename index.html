@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #090514;
+        --paper: #fdf2ff;
+        --lime: #feff9f;
+        --coral: #ff4fb8;
+        --violet: #8c52ff;
+        --cyan: #67edff;
+        font-family: "Space Grotesk", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        overflow-x: hidden;
+        background:
+          radial-gradient(circle at 50% 20%, rgb(255 79 184 / 22%), transparent 24%),
+          linear-gradient(145deg, #170a38 0%, #090514 58%, #071b2a 100%);
+      }
+
+      body::before {
+        position: fixed;
+        inset: 48% -20% -55%;
+        content: "";
+        pointer-events: none;
+        opacity: 0.38;
+        background-image:
+          linear-gradient(rgb(103 237 255 / 35%) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(103 237 255 / 35%) 1px, transparent 1px);
+        background-size: 38px 38px;
+        transform: perspective(280px) rotateX(58deg);
+        transform-origin: center top;
+      }
+
+      .calculator {
+        position: relative;
+        z-index: 1;
+        width: min(92vw, 420px);
+        padding: 18px;
+        border: 1px solid #7f67bd;
+        border-radius: 14px;
+        background: linear-gradient(145deg, rgb(38 24 68 / 96%), rgb(15 10 35 / 96%));
+        box-shadow:
+          0 32px 80px rgb(0 0 0 / 65%),
+          0 0 38px rgb(255 79 184 / 18%),
+          inset 0 1px rgb(255 255 255 / 10%),
+          8px 8px 0 rgb(0 0 0 / 45%);
+      }
+
+      .calculator::before {
+        display: block;
+        content: "SYNTH SYSTEM / 84";
+        margin: 0 4px 12px;
+        color: var(--cyan);
+        font: 700 11px/1 "DM Mono", monospace;
+        letter-spacing: 0.14em;
+        text-shadow: 0 0 12px rgb(103 237 255 / 50%);
+      }
+
+      .display {
+        width: 100%;
+        height: 112px;
+        margin-bottom: 14px;
+        padding: 20px 18px;
+        border: 1px solid #587c8c;
+        border-radius: 10px;
+        outline: none;
+        background:
+          linear-gradient(180deg, rgb(103 237 255 / 10%), transparent),
+          #080612;
+        color: var(--lime);
+        font: 500 44px/1.6 "DM Mono", monospace;
+        text-align: right;
+        text-shadow: 0 0 18px rgb(215 255 88 / 32%);
+        box-shadow: inset 0 0 24px rgb(0 0 0 / 80%);
+      }
+
+      .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      button {
+        aspect-ratio: 1;
+        border: 1px solid #46463e;
+        border-radius: 9px;
+        background: #34342e;
+        color: var(--paper);
+        font: 700 20px "Space Grotesk", sans-serif;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #080807;
+        transition: 120ms ease;
+      }
+
+      button:hover {
+        border-color: #777761;
+        background: #424238;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #080807;
+      }
+
+      button:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #080807;
+      }
+
+      button:focus-visible {
+        outline: 3px solid var(--lime);
+        outline-offset: 3px;
+      }
+
+      .operator {
+        background: var(--violet);
+        color: #fff;
+        border-color: #9d8dff;
+      }
+
+      .operator:hover { background: #9785ff; }
+
+      .clear {
+        background: var(--coral);
+        color: #1c100d;
+        border-color: #ff9b83;
+      }
+
+      .clear:hover { background: #ff967d; }
+
+      .equals {
+        background: var(--lime);
+        color: var(--ink);
+        border-color: #edffad;
+      }
+
+      .equals:hover { background: #e3ff86; }
+
+      .zero {
+        grid-column: span 2;
+        aspect-ratio: auto;
+      }
+
+      .music-controls {
+        position: fixed;
+        z-index: 100;
+        top: 14px;
+        right: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .seek-track {
+        width: min(18vw, 180px);
+        height: 5px;
+        accent-color: #feff9f;
+        cursor: pointer;
+      }
+
+      .music-button {
+        width: auto;
+        aspect-ratio: auto;
+        min-height: 36px;
+        height: 36px;
+        padding: 0 11px;
+        border: 1px solid #7f67bd;
+        border-radius: 7px;
+        background: rgb(9 5 20 / 88%);
+        color: var(--lime);
+        font: 700 11px "DM Mono", monospace;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+      }
+
+      .music-player {
+        position: fixed;
+        left: -4px;
+        bottom: -4px;
+        width: 1px;
+        height: 1px;
+        opacity: 0.01;
+        pointer-events: none;
+      }
+
+      @media (max-height: 600px), (max-width: 400px) {
+        body { padding: 12px; }
+        .calculator { width: min(94vw, 350px); }
+        .display { height: 88px; font-size: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="music-controls" aria-label="Music controls">
+      <button class="music-button" id="previousTrack" type="button" aria-label="Previous track">PREV</button>
+      <input class="seek-track" id="seekTrack" type="range" min="0" max="100" value="0" aria-label="Seek track" />
+      <button class="music-button" id="fastForward" type="button" aria-label="Fast forward 10 seconds">+10</button>
+      <button class="music-button" id="pauseMusic" type="button" aria-label="Pause music">PAUSE</button>
+    </div>
+    <div class="music-player" id="musicPlayer" aria-hidden="true"></div>
+    <main class="calculator" aria-label="Calculator">
+      <input class="display" id="display" value="0" aria-label="Calculator display" readonly />
+      <div class="buttons">
+        <button class="clear" data-action="clear" aria-label="Clear">C</button>
+        <button data-action="backspace" aria-label="Backspace">DEL</button>
+        <button class="operator" data-value="%" aria-label="Percent">%</button>
+        <button class="operator" data-value="/" aria-label="Divide">÷</button>
+
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="operator" data-value="*" aria-label="Multiply">×</button>
+
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="operator" data-value="-" aria-label="Subtract">−</button>
+
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="operator" data-value="+" aria-label="Add">+</button>
+
+        <button class="zero" data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button class="equals" data-action="equals" aria-label="Equals">=</button>
+      </div>
+    </main>
+    <script>
+      const display = document.querySelector("#display");
+      const buttons = document.querySelector(".buttons");
+      const tracks = ["nWKPYs54INA", "NS9z2QHcZdY", "DP3rDP02lE0", "C3Ti0nZjtp8"];
+      const previousTrack = document.querySelector("#previousTrack");
+      const fastForward = document.querySelector("#fastForward");
+      const pauseMusic = document.querySelector("#pauseMusic");
+      const seekTrack = document.querySelector("#seekTrack");
+      if (window.top !== window) {
+        document.querySelector(".music-controls")?.remove();
+        document.querySelector(".music-player")?.remove();
+      }
+
+      let trackIndex = Number(sessionStorage.getItem("musicTrackIndex") || 0);
+      let musicPosition = Number(sessionStorage.getItem("musicPosition") || 0);
+      let musicPaused = sessionStorage.getItem("musicPaused") === "true";
+      let musicPlayer;
+      let expression = "0";
+      let justCalculated = false;
+
+      function updateDisplay() {
+        display.value = expression;
+      }
+
+      function saveMusicState(preservePosition = false) {
+        if (!preservePosition && musicPlayer?.getCurrentTime) {
+          musicPosition = musicPlayer.getCurrentTime() || musicPosition;
+        }
+        sessionStorage.setItem("musicTrackIndex", String(trackIndex));
+        sessionStorage.setItem("musicPosition", String(musicPosition));
+        sessionStorage.setItem("musicPaused", String(musicPaused));
+      }
+
+      function onYouTubeIframeAPIReady() {
+        if (window.top !== window) return;
+        musicPlayer = new YT.Player("musicPlayer", {
+          height: "1",
+          width: "1",
+          videoId: tracks[trackIndex],
+          playerVars: {
+            autoplay: 1,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            loop: 1,
+            playlist: tracks.join(","),
+            playsinline: 1,
+            rel: 0,
+          },
+          events: {
+            onReady: (event) => {
+              event.target.mute();
+              if (musicPosition > 0) event.target.seekTo(musicPosition, true);
+              if (musicPaused) {
+                event.target.pauseVideo();
+                pauseMusic.textContent = "PLAY";
+              } else {
+                event.target.playVideo();
+              }
+              window.setInterval(() => {
+                if (!musicPlayer?.getCurrentTime) return;
+                const duration = musicPlayer.getDuration() || 0;
+                const position = musicPlayer.getCurrentTime() || 0;
+                musicPosition = position;
+                seekTrack.max = String(duration);
+                seekTrack.value = String(position);
+                saveMusicState();
+              }, 500);
+            },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.ENDED) {
+                trackIndex = (trackIndex + 1) % tracks.length;
+                musicPosition = 0;
+                saveMusicState(true);
+                musicPlayer.loadVideoById(tracks[trackIndex], 0);
+              }
+            },
+            onError: () => {
+              trackIndex = (trackIndex + 1) % tracks.length;
+              musicPosition = 0;
+              saveMusicState(true);
+              musicPlayer.loadVideoById(tracks[trackIndex], 0);
+            },
+          },
+        });
+      }
+
+      previousTrack.addEventListener("click", () => {
+        if (!musicPlayer) return;
+        trackIndex = (trackIndex - 1 + tracks.length) % tracks.length;
+        musicPosition = 0;
+        musicPaused = false;
+        pauseMusic.textContent = "PAUSE";
+        saveMusicState(true);
+        musicPlayer.loadVideoById(tracks[trackIndex], 0);
+        musicPlayer.unMute();
+      });
+
+      fastForward.addEventListener("click", () => {
+        if (!musicPlayer) return;
+        const position = (musicPlayer.getCurrentTime() || 0) + 10;
+        musicPlayer.seekTo(position, true);
+        seekTrack.value = String(position);
+        musicPosition = position;
+        saveMusicState();
+      });
+
+      seekTrack.addEventListener("input", () => {
+        if (!musicPlayer) return;
+        musicPosition = Number(seekTrack.value);
+        musicPlayer.seekTo(musicPosition, true);
+        saveMusicState();
+      });
+
+      pauseMusic.addEventListener("click", () => {
+        if (!musicPlayer) return;
+        if (musicPaused) {
+          musicPaused = false;
+          pauseMusic.textContent = "PAUSE";
+          musicPlayer.playVideo();
+          musicPlayer.unMute();
+        } else {
+          musicPaused = true;
+          pauseMusic.textContent = "PLAY";
+          musicPlayer.pauseVideo();
+        }
+        saveMusicState();
+      });
+
+      document.addEventListener("pointerdown", () => {
+        if (musicPlayer && !musicPaused) musicPlayer.unMute();
+      }, { once: true });
+
+      window.addEventListener("beforeunload", saveMusicState);
+      window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+      if (window.top === window && window.YT?.Player) onYouTubeIframeAPIReady();
+
+      function isOperator(value) {
+        return ["+", "-", "*", "/", "%"].includes(value);
+      }
+
+      function appendValue(value) {
+        if (justCalculated && !isOperator(value)) {
+          expression = "0";
+        }
+        justCalculated = false;
+
+        if (expression === "0" && value !== "." && !isOperator(value)) {
+          expression = value;
+        } else if (isOperator(value)) {
+          if (expression === "0" && value !== "-") return;
+          if (isOperator(expression.at(-1))) {
+            expression = expression.slice(0, -1) + value;
+          } else {
+            expression += value;
+          }
+        } else if (value === ".") {
+          const currentNumber = expression.split(/[+\-*/%]/).at(-1);
+          if (!currentNumber.includes(".")) expression += ".";
+        } else {
+          expression += value;
+        }
+
+        updateDisplay();
+        if (expression === "2759") {
+          sessionStorage.setItem("gamesUnlocked", "true");
+          window.location.replace("secret.html?v=2");
+        }
+      }
+
+      function calculate() {
+        if (expression === "" || isOperator(expression.at(-1))) return;
+
+        try {
+          const result = Function(`"use strict"; return (${expression.replaceAll("%", "/100")})`)();
+          if (!Number.isFinite(result)) throw new Error("Invalid calculation");
+          expression = Number.parseFloat(result.toPrecision(12)).toString();
+          justCalculated = true;
+        } catch {
+          expression = "Error";
+          justCalculated = true;
+        }
+        updateDisplay();
+      }
+
+      buttons.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+
+        if (button.dataset.value) {
+          appendValue(button.dataset.value);
+          return;
+        }
+
+        if (button.dataset.action === "clear") {
+          expression = "0";
+          justCalculated = false;
+        } else if (button.dataset.action === "backspace") {
+          if (justCalculated || expression === "Error") {
+            expression = "0";
+          } else {
+            expression = expression.slice(0, -1) || "0";
+          }
+          justCalculated = false;
+        } else if (button.dataset.action === "equals") {
+          calculate();
+        }
+
+        updateDisplay();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (/^[0-9.]$/.test(event.key) || ["+", "-", "*", "/", "%"].includes(event.key)) {
+          appendValue(event.key);
+        } else if (event.key === "Enter" || event.key === "=") {
+          calculate();
+        } else if (event.key === "Backspace") {
+          expression = justCalculated || expression === "Error"
+            ? "0"
+            : expression.slice(0, -1) || "0";
+          justCalculated = false;
+          updateDisplay();
+        } else if (event.key === "Escape") {
+          expression = "0";
+          justCalculated = false;
+          updateDisplay();
+        }
+      });
+    </script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+  </body>
+</html>

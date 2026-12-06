@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unblocked Games</title>
+    <script>
+      if (sessionStorage.getItem("gamesUnlocked") !== "true") {
+        window.location.replace("index.html");
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #090514;
+        --paper: #fdf2ff;
+        --lime: #feff9f;
+        --coral: #ff4fb8;
+        --violet: #8c52ff;
+        --cyan: #67edff;
+        font-family: "Space Grotesk", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 28px;
+        background:
+          radial-gradient(circle at 82% 12%, rgb(255 79 184 / 16%), transparent 22%),
+          radial-gradient(circle at 12% 82%, rgb(103 237 255 / 10%), transparent 24%),
+          linear-gradient(rgb(9 5 20 / 96%), rgb(9 5 20 / 96%)),
+          repeating-linear-gradient(90deg, transparent 0 79px, rgb(103 237 255 / 8%) 79px 80px),
+          repeating-linear-gradient(0deg, transparent 0 79px, rgb(255 79 184 / 7%) 79px 80px),
+          #090514;
+        color: var(--paper);
+      }
+
+      body::before {
+        position: fixed;
+        z-index: -1;
+        width: 42vw;
+        height: 42vw;
+        right: -18vw;
+        top: -22vw;
+        content: "";
+        border: 1px solid rgb(215 255 88 / 18%);
+        border-radius: 50%;
+        box-shadow: 0 0 0 36px rgb(215 255 88 / 3%), 0 0 0 72px rgb(215 255 88 / 2%);
+      }
+
+      main {
+        width: min(100%, 1120px);
+        margin: 0 auto;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        color: var(--paper);
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(3.6rem, 9vw, 7.5rem);
+        line-height: 0.9;
+        letter-spacing: 0;
+        text-shadow: 3px 3px 0 #7a3c9c, 6px 6px 0 rgb(103 237 255 / 35%);
+      }
+
+      h1::after {
+        content: "";
+        display: block;
+        width: 82px;
+        height: 8px;
+        margin-top: 16px;
+        background: var(--cyan);
+        box-shadow: 92px 0 0 var(--lime), 184px 0 0 var(--coral);
+      }
+
+      .note {
+        margin: 18px 0 30px;
+        color: #aaa994;
+        font: 500 13px "DM Mono", monospace;
+        text-transform: uppercase;
+      }
+
+      .game-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 30px;
+      }
+
+      button {
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid #414139;
+        border-radius: 8px;
+        background: #292925;
+        color: var(--paper);
+        font: 700 14px "Space Grotesk", sans-serif;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #090907;
+        transition: 140ms ease;
+      }
+
+      button:hover {
+        border-color: #747464;
+        background: #34342f;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #090907;
+      }
+
+      button:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #090907;
+      }
+
+      button:focus-visible {
+        outline: 3px solid var(--lime);
+        outline-offset: 3px;
+      }
+
+      .game-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        min-height: 220px;
+        padding: 8px;
+        overflow: hidden;
+        border-color: #46463d;
+        background: #1c1c18;
+        text-align: left;
+      }
+
+      .game-card:nth-child(4n + 2) { border-bottom: 4px solid var(--cyan); }
+      .game-card:nth-child(4n + 3) { border-bottom: 4px solid var(--lime); }
+      .game-card:nth-child(4n) { border-bottom: 4px solid var(--coral); }
+
+      .game-card:hover {
+        border-color: #777762;
+        background: #23231e;
+      }
+
+      .game-logo {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 4px;
+        object-fit: cover;
+        filter: saturate(0.82) contrast(1.08);
+        transition: 180ms ease;
+      }
+
+      .game-card:hover .game-logo {
+        filter: saturate(1.1) contrast(1.04);
+        transform: scale(1.015);
+      }
+
+      .game-name {
+        overflow-wrap: anywhere;
+        color: var(--paper);
+        font: 700 15px "Space Grotesk", sans-serif;
+      }
+
+      .game-tip {
+        color: #aaa994;
+        font: 500 12px/1.4 "DM Mono", monospace;
+      }
+
+      .player-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        text-align: left;
+      }
+
+      .player-heading h2 {
+        margin: 0;
+        color: var(--lime);
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 32px;
+        line-height: 1;
+      }
+
+      .player-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .player-status {
+        min-height: 1.5em;
+        margin: 0 0 10px;
+        color: var(--lime);
+        font: 500 13px "DM Mono", monospace;
+        text-align: left;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: min(72vh, 760px);
+        min-height: 300px;
+        border: 1px solid #555547;
+        border-radius: 10px;
+        background: #050505;
+        box-shadow: 12px 12px 0 #090907, 0 24px 60px rgb(0 0 0 / 38%);
+      }
+
+      iframe:fullscreen {
+        width: 100vw;
+        height: 100vh;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
+      }
+
+      iframe.video-frame {
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+      }
+
+      iframe.video-frame:fullscreen { height: 100vh; }
+
+      @media (max-width: 600px) {
+        body { padding: 14px; }
+        h1 { font-size: 3.7rem; }
+        .game-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .game-card { min-height: 190px; }
+        .game-name { font-size: 13px; }
+        .game-tip { font-size: 11px; }
+        .player-heading { align-items: flex-start; flex-direction: column; }
+        iframe { height: 68vh; min-height: 300px; box-shadow: 6px 6px 0 #090907; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Unblocked Games</h1>
+      <p class="note">This launcher is ad-free. Games hosted by other sites may show their own ads.</p>
+      <section id="library" aria-label="Game library">
+        <div class="game-list" id="gameList"></div>
+      </section>
+      <section id="player" aria-label="Game player" hidden></section>
+    </main>
+    <script>
+      const defaultGames = [
+        {
+          name: "PolyTrack",
+          logo: "https://coolgamesfree.org/data/image/game/polytrack-logo-coolgamesfree-org.jpg",
+          url: "https://games.crazygames.com/en_US/polytrack/index.html?v=2.15",
+          tip: "race a car on a track and avoid falling off",
+          allow:
+            "autoplay; payment; fullscreen; microphone; screen-wake-lock; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; keyboard-map",
+          sandbox:
+            "allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-presentation allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+        },
+        {
+          name: "Undertale",
+          logo: "https://jcw87.github.io/c2-sans-fight/icon-256.png",
+          url: "https://jcw87.github.io/c2-sans-fight/",
+          tip: "play a battle with sans from undertale",
+          aspectRatio: "16 / 9",
+          allow:
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+          sandbox:
+            "allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-orientation-lock",
+        },
+        {
+          name: "1v1.LOL",
+          logo: "https://1v1lol-online.io/upload/cache/upload/imgs/1v1-lol3-m300x200.png",
+          url: "https://1v1lolreloaded.com/index.html",
+          tip: "another battle royale game similar to fortnite",
+        },
+        {
+          name: "Snow Rider 3D",
+          logo: "https://www.hoodamath.com/large/300/snowrider3d_300.png",
+          url: "https://www.hoodamath.com/mobile/games/snow-rider-3d/game.html?nocheckorient=1",
+          tip: "ride a sled down a snowy hill and avoid obstacles",
+        },
+        {
+          name: "Eggy Car",
+          logo: "https://www.hoodamath.com/large/300/eggycar_300.png",
+          url: "https://games.crazygames.com/en_US/eggy-car/index.html?v=2.15",
+          tip: "drive a car with an egg on top but dont let it fall",
+        },
+        {
+          name: "Retro Bowl",
+          logo: "https://game316009.konggames.com/gamez/0031/6009/live/html5game/splash.png",
+          url: "https://game316009.konggames.com/gamez/0031/6009/live/index.html",
+          tip: "play a retro football game",
+        },
+        {
+          name: "Gangster Crimes Online 6: Mafia City",
+          logo: "https://imgs.crazygames.com/gangster-crimes-online-6-mafia-city_16x9/20240725091545/gangster-crimes-online-6-mafia-city_16x9-cover?metadata=none&quality=80&width=320&height=180&fit=crop",
+          url: "https://games.crazygames.com/en_US/gangster-crimes-online-6-mafia-city/index.html",
+          tip: "play a gangster game similar to gta",
+        },
+        {
+          name: "Fortzone Battle Royale",
+          logo: "https://fortzone.net/content/uploads/fortzone-battle-royale.jpg",
+          url: "https://games.crazygames.com/en_US/fortzone-battle-royale-xkd/index.html?v=2.15",
+         tip: "play a battle royale game similar to fortnite and PubG",
+          allow:
+            "autoplay; payment; fullscreen; microphone; screen-wake-lock; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; keyboard-map",
+          sandbox:
+            "allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-presentation allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox",
+        },
+        {
+          name: "bloxd.io",
+          logo: "https://topgames.gg/data/image/game//banner/bloxd-io.png",
+          url: "https://bloxd.io/",
+          tip: "minecraft style game with fun minigames",
+        },
+        {
+          name: "build now gg",
+          logo: "https://play-lh.googleusercontent.com/Jkx-IPLeRDk4uKeDyIMWKQ6jv9RquAC0WErGzWIMZQK7Z8FKzsqbUtC0J7vTm24xIqnme3TZR-6a8WAj6EXP_DA",
+          url: "https://buildnow-gg.io/buildnow-gg.embed.html",
+          tip: "play a fun building game similar to fortnite",
+        },
+        {
+          name: "suggestions",
+          logo: "https://workforceedtech.org/wp-content/uploads/2019/03/Google_Forms_Logo.png",
+          url: "https://forms.gle/WwmrxZAJ4wf16ajT6",
+          tip: "submit your suggestions for new games to be added",
+        }
+      ];
+      const gameList = document.querySelector("#gameList");
+      const library = document.querySelector("#library");
+      const player = document.querySelector("#player");
+
+      function renderGames() {
+        gameList.replaceChildren();
+        defaultGames.forEach((game) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "game-card";
+          if (game.logo) {
+            const logo = document.createElement("img");
+            logo.className = "game-logo";
+            logo.src = game.logo;
+            logo.alt = "";
+            logo.loading = "lazy";
+            logo.addEventListener("error", () => {
+              logo.hidden = true;
+            });
+            card.append(logo);
+          }
+
+          const name = document.createElement("span");
+          name.className = "game-name";
+          name.textContent = game.name;
+
+          card.append(name);
+          if (game.tip) {
+            const tip = document.createElement("small");
+            tip.className = "game-tip";
+            tip.textContent = game.tip;
+            card.append(tip);
+          }
+          card.addEventListener("click", () => {
+            if (game.openExternal) {
+              showExternalGame(game);
+              return;
+            }
+            launchGame(game);
+          });
+          gameList.append(card);
+        });
+      }
+
+      function showExternalGame(game) {
+        const heading = document.createElement("div");
+        heading.className = "player-heading";
+
+        const title = document.createElement("h2");
+        title.textContent = game.name;
+
+        const actions = document.createElement("div");
+        actions.className = "player-actions";
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.textContent = "Open Roblox login";
+        openButton.addEventListener("click", () => {
+          window.open(game.url, "_blank", "noopener,noreferrer");
+        });
+
+        const backButton = document.createElement("button");
+        backButton.type = "button";
+        backButton.textContent = "Back to games";
+        backButton.addEventListener("click", () => {
+          player.hidden = true;
+          player.replaceChildren();
+          library.hidden = false;
+        });
+
+        const message = document.createElement("p");
+        message.className = "player-status";
+        message.textContent =
+          "Roblox blocks its login page from being embedded on other websites.";
+
+        actions.append(openButton, backButton);
+        heading.append(title, actions);
+        player.replaceChildren(heading, message);
+        library.hidden = true;
+        player.hidden = false;
+      }
+
+      function launchGame(game) {
+        const heading = document.createElement("div");
+        heading.className = "player-heading";
+
+        const title = document.createElement("h2");
+        title.textContent = game.name;
+
+        const actions = document.createElement("div");
+        actions.className = "player-actions";
+
+        const fullscreenButton = document.createElement("button");
+        fullscreenButton.type = "button";
+        fullscreenButton.textContent = "Fullscreen";
+
+        const backButton = document.createElement("button");
+        backButton.type = "button";
+        backButton.textContent = "Back to games";
+        backButton.addEventListener("click", () => {
+          player.hidden = true;
+          player.replaceChildren();
+          library.hidden = false;
+        });
+
+        const fullscreenStatus = document.createElement("p");
+        fullscreenStatus.className = "player-status";
+        fullscreenStatus.setAttribute("role", "status");
+        fullscreenStatus.setAttribute("aria-live", "polite");
+
+        const frame = document.createElement("iframe");
+        frame.title = game.name;
+        frame.allow = game.allow || "autoplay; fullscreen; gamepad";
+        frame.allowFullscreen = true;
+        frame.scrolling = "no";
+        if (game.aspectRatio) frame.classList.add("video-frame");
+        frame.setAttribute(
+          "sandbox",
+          game.sandbox || "allow-scripts allow-same-origin allow-pointer-lock",
+        );
+        frame.src = game.url;
+
+        fullscreenButton.addEventListener("click", async () => {
+          fullscreenStatus.textContent = "";
+          try {
+            await frame.requestFullscreen();
+          } catch {
+            fullscreenStatus.textContent =
+              "Fullscreen isn't available for this game in this browser.";
+          }
+        });
+
+        actions.append(fullscreenButton, backButton);
+        heading.append(title, actions);
+        player.replaceChildren(heading, fullscreenStatus, frame);
+        library.hidden = true;
+        player.hidden = false;
+      }
+
+      renderGames();
+    </script>
+  </body>
+</html>
